@@ -1,0 +1,1114 @@
+{
+  "name": "Lead System Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "fromEmail": "hajzerajorges10@gmail.com",
+        "toEmail": "={{ $('Add Lead Score Data').item.json.Email }}",
+        "emailFormat": "text",
+        "text": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        372,
+        100
+      ],
+      "id": "51da832f-5c54-43ba-91f6-d3505ac52e79",
+      "name": "Send Email",
+      "webhookId": "ec6a7092-7bd6-4179-9a62-888dbe278b44",
+      "credentials": {
+        "smtp": {
+          "id": "7TOsht5dr55zqD3j",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=We are an automation company. Classify The message: \"{{ $node[\"Email Received\"].json.subject }} {{ $node[\"Email Received\"].json.textPlain }}\", into one of the three actions (1= AI reply, 5= human review, 0= ignore) based on sentiment, context, and risk. Then output only the number.\n\nScoring Rules\nA. 1 (AI Safe Reply)\n\nEmotion: Neutral/positive, low-risk.\n\nTriggers:\n\nGratitude\nSimple queries\nConfirmed FAQs\n\nB. 5 (Human Review)\n\nEmotion: Sarcastic, clear anger, or threats.\n\nTriggers:\n\nPassive-aggressiveness\nMixed signals\nSwearing, extreme negativity, threats.\nIf the message requires internal data\n\nC. 0 (Auto Ignore)\n\nGibberish, off-topic (\"What’s the weather today?\") → 0 (auto-ignore).\n\nOUTPUT ONLY THE NUMBER YOU CLASSIFIED THE MESSAGE AS.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        -600,
+        960
+      ],
+      "id": "b4c29e13-f9c4-4e81-bda4-7fd9a18efce8",
+      "name": "Classify Action"
+    },
+    {
+      "parameters": {
+        "model": "qwen-2.5-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        1180
+      ],
+      "id": "5e14bfd9-4b90-4042-bc22-7a5cf86d82a0",
+      "name": "Classify Action - Model",
+      "credentials": {
+        "groqApi": {
+          "id": "vH7nHuLkWGbXEPRy",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "29f3bd15-33fd-4582-84a2-7bfdb546c7aa",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        960
+      ],
+      "id": "fe6afaa4-2a79-4ee3-87a8-71d1aa88b828",
+      "name": "If value 1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "47265ff3-181b-4b58-972c-eaf8706b32dd",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "5",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -4,
+        1310
+      ],
+      "id": "c049616f-6b3b-4afe-9562-9306efdb7ebc",
+      "name": "If value 5"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f49dad1a-5786-42b3-a4d8-90318aeca754",
+              "name": "Name",
+              "value": "={{ $json.body.Name }}",
+              "type": "string"
+            },
+            {
+              "id": "f1ba0373-0291-4def-9983-867d1c13b938",
+              "name": "Surname",
+              "value": "={{ $json.body.Surname }}",
+              "type": "string"
+            },
+            {
+              "id": "37439c2e-6d72-4b7e-ab09-82153e8ad30c",
+              "name": "Email",
+              "value": "={{ $json.body.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "72845e56-a5b6-421b-8afb-7c15efbf1ace",
+              "name": "Country",
+              "value": "={{ $json.body.Country }}",
+              "type": "string"
+            },
+            {
+              "id": "133158a2-32f4-42e5-a210-901e28d2fcdb",
+              "name": "Needs",
+              "value": "={{ $json.body['Why you would like to work with us:'] }}",
+              "type": "string"
+            },
+            {
+              "id": "90c3feaa-1818-4ba7-b2cc-9a70f4daf481",
+              "name": "Phone Number",
+              "value": "={{ $json.body['Phone number'] }}",
+              "type": "string"
+            },
+            {
+              "id": "6e706cc7-6fba-45a3-8117-ee3fd004df2f",
+              "name": "Comments",
+              "value": "={{ $json.body.Comments }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1040,
+        100
+      ],
+      "id": "08349e51-2be4-4bc9-acbb-29228055ed9b",
+      "name": "Classify Lead Details"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "4d9d1197-0b30-4516-938d-60fea9c0473e",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1260,
+        100
+      ],
+      "id": "fef90aa6-ddd3-46f3-bbfe-1b377db0fcad",
+      "name": "Webhook(Form Submitted)",
+      "webhookId": "4d9d1197-0b30-4516-938d-60fea9c0473e"
+    },
+    {
+      "parameters": {
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]"
+        }
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        -1260,
+        960
+      ],
+      "id": "bcae0389-b958-4762-b9f3-3a6b48c34dab",
+      "name": "Email Received",
+      "notesInFlow": false,
+      "credentials": {
+        "imap": {
+          "id": "p9oOyd9EYLhUVqrS",
+          "name": "IMAP account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1hJgdFQOwz6z4FOFQtAsh0ZdB-vLbsgPOeG6O1TnhAD8",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hJgdFQOwz6z4FOFQtAsh0ZdB-vLbsgPOeG6O1TnhAD8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hJgdFQOwz6z4FOFQtAsh0ZdB-vLbsgPOeG6O1TnhAD8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "Surname": "={{ $json.Surname }}",
+            "Email": "={{ $json.Email }}",
+            "Phone Number": "='{{ $json['Phone Number'] }}",
+            "Comments": "={{ $json.Comments }}",
+            "Needs": "={{ $json['Needs'] }}",
+            "Country": "={{ $json.Country }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Surname",
+              "displayName": "Surname",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Country",
+              "displayName": "Country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Needs",
+              "displayName": "Needs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Comments",
+              "displayName": "Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -820,
+        100
+      ],
+      "id": "d80a1196-014a-4997-b698-83fd55d6579e",
+      "name": "Add Lead Details",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1uULyJdRPzvVFbvF",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the user's message and assign a lead score based on the presence of relevant keywords. Prioritize high-intent words related to purchase, urgency, or interest. Lead Score out of 20. Output only the Lead Score value. Details: Name: {{ $('Add Lead Details').item.json.Name }}, Surname:{{ $('Add Lead Details').item.json.Surname }}, Email:{{ $('Add Lead Details').item.json.Email }}, Address: {{ $('Add Lead Details').item.json.Country }}, Needs: {{ $('Add Lead Details').item.json['Needs'] }}, Phone number:{{ $('Add Lead Details').item.json['Phone Number'] }}, Comments:{{ $('Add Lead Details').item.json.Comments }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        -600,
+        100
+      ],
+      "id": "429ada8a-ba0a-42f7-be92-00265f5675a5",
+      "name": "Assign Lead Score"
+    },
+    {
+      "parameters": {
+        "model": "qwen-2.5-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -512,
+        320
+      ],
+      "id": "4013aca5-d0b9-4f4a-b79d-952b1e7ecdca",
+      "name": "Assign Lead Score - Model",
+      "credentials": {
+        "groqApi": {
+          "id": "vH7nHuLkWGbXEPRy",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1hJgdFQOwz6z4FOFQtAsh0ZdB-vLbsgPOeG6O1TnhAD8",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hJgdFQOwz6z4FOFQtAsh0ZdB-vLbsgPOeG6O1TnhAD8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hJgdFQOwz6z4FOFQtAsh0ZdB-vLbsgPOeG6O1TnhAD8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Lead Score": "={{ $json.output }}",
+            "Email": "={{ $('Add Lead Details').item.json.Email }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Surname",
+              "displayName": "Surname",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Needs",
+              "displayName": "Needs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Comments",
+              "displayName": "Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead Score",
+              "displayName": "Lead Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -224,
+        100
+      ],
+      "id": "71b3f7fa-58ae-41f9-9d22-b69597a8dfb7",
+      "name": "Add Lead Score Data",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1uULyJdRPzvVFbvF",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=My Company name: OH Enterprises, My Name: Orges Hajzeraj, Phone Number: +383 43 825 365, Email: hajzerajorges10@gmail.com  Generate a personalized, professional email response for a user who signed up for our automation services. Do not include any introductory phrase like 'Here’s the email.' or 'Subject.' Just the email body. User-Details: Name: {{ $('Add Lead Details').item.json.Name }}, Surname:{{ $('Add Lead Details').item.json.Surname }}, Email:{{ $('Add Lead Details').item.json.Email }},  Potential-Client-Address: {{ $('Add Lead Details').item.json.Country }}, Needs: {{ $('Add Lead Details').item.json['Needs'] }}, Phone number:{{ $('Add Lead Details').item.json['Phone Number'] }}, Comments:{{ $('Add Lead Details').item.json.Comments }}. ",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        -4,
+        0
+      ],
+      "id": "841fe8fd-34ac-456f-be23-6694c058b149",
+      "name": "Personalized Email Message"
+    },
+    {
+      "parameters": {
+        "model": "qwen-2.5-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        84,
+        220
+      ],
+      "id": "24219447-49c8-4166-9e70-5ceccb852819",
+      "name": "Personalized Email Message - Model",
+      "credentials": {
+        "groqApi": {
+          "id": "vH7nHuLkWGbXEPRy",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6370638281",
+        "text": "=A new lead has been generated, and an email has been sent. The details are recorded in the Google Sheet. Full name: {{ $('Add Lead Details').item.json.Name }} {{ $('Add Lead Details').item.json.Surname }}. Email: {{ $('Add Lead Details').item.json.Email }}. The lead score is: {{ $('Assign Lead Score').item.json.output }}. ",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        100
+      ],
+      "id": "fc78605b-b115-40ad-919f-1689c6de0609",
+      "name": "Telegram Message - New Lead",
+      "webhookId": "ec7f3c26-ae54-4017-b0f5-44c6f4dfb252",
+      "credentials": {
+        "telegramApi": {
+          "id": "TKvnFlHyf2pYmMac",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7f6e5d7-76c8-458a-a2e7-b28dcc283cbf",
+              "leftValue": "={{$node[\"Email Received\"].json.metadata[\"in-reply-to\"]}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -4,
+        760
+      ],
+      "id": "0d953a45-848d-4f56-9687-a667592707e6",
+      "name": "Reply or Message /1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e7f6e5d7-76c8-458a-a2e7-b28dcc283cbf",
+              "leftValue": "={{$node[\"Email Received\"].json.metadata[\"in-reply-to\"]}}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        294,
+        1310
+      ],
+      "id": "145a1d47-ca5e-4840-a387-2049adc22cc9",
+      "name": "Reply or Message /5"
+    },
+    {
+      "parameters": {
+        "chatId": "6370638281",
+        "text": "=Reply Flagged for Human Review (Priority 5)\n\nFrom: {{ $node[\"Email Received\"].json.from }}\nMessage ID(To navigate to the conversation for context): {{ $('Email Received').item.json.metadata['message-id'] }}\n\nWhy it might've been flagged as a number 5:\n\nAmbiguous/sarcastic tone\nPassive-aggressiveness\nMixed signals\nComplex complaints \nInternal/Extra Company Info Needed\nSwearing, extreme negativity.\nAll caps, excessive punctuation, multi-line rants.\nDemands, threats.\n\nAction: Human must review and respond.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        1210
+      ],
+      "id": "47ceed41-2ae5-42e2-8116-b517f95e1155",
+      "name": "Telegram - Notify Human /5 (Reply)",
+      "webhookId": "9003b7b5-2028-45de-a54c-e3794afe7461",
+      "credentials": {
+        "telegramApi": {
+          "id": "TKvnFlHyf2pYmMac",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6370638281",
+        "text": "=Message Flagged for Human Review (Priority 5)\n\nFrom: {{ $node[\"Email Received\"].json.from }}\nMessage ID: {{ $('Email Received').item.json.metadata['message-id'] }}\n\nWhy it might've been flagged as a number 5:\n\nAmbiguous/sarcastic tone\nPassive-aggressiveness\nMixed signals\nComplex complaints \nInternal/Extra Company Info Needed\nSwearing, extreme negativity.\nAll caps, excessive punctuation, multi-line rants.\nDemands, threats.\n\nAction: Human must review and respond.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        592,
+        1410
+      ],
+      "id": "c09a3932-525e-470a-9612-5c659ce1aa67",
+      "name": "Telegram - Notify Human /5 (Message)",
+      "webhookId": "9003b7b5-2028-45de-a54c-e3794afe7461",
+      "credentials": {
+        "telegramApi": {
+          "id": "TKvnFlHyf2pYmMac",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=We are an automation company. My company name is OH Enterprises, my name is Orges Hajzeraj, and my contact details are as follows: Phone Number: +383 43 825 365, Email: hajzerajorges10@gmail.com. Please generate a personalized, professional email response for a user who replied to us.\n\n-Do not include any introductory phrase like \"Here’s the email\" or \"Subject.\"\n-Include the email body.\n\nThe user details are as follows:\n\n-The reply they sent, along with the previous messages in the thread: {{ $node[\"Email Received\"].json.subject }} {{ $node[\"Email Received\"].json.textPlain }}\n-Name, surname, and their email: {{ $node[\"Email Received\"].json.from }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        216,
+        460
+      ],
+      "id": "45d43b72-64c3-4081-beff-abc0f7f32592",
+      "name": "Generate Email to Reply"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=We are an automation company. My company name is OH Enterprises, my name is Orges Hajzeraj, and my contact details are as follows: Phone Number: +383 43 825 365, Email: hajzerajorges10@gmail.com. Please generate a personalized, professional email response for a user who messaged us.\n\n-Do not include any introductory phrase like \"Here’s the email\" or \"Subject.\"\n-Include the email body.\n\nThe user details are as follows:\n\n-Message they sent: {{ $node[\"Email Received\"].json.subject }} {{ $node[\"Email Received\"].json.textPlain }}\n-Name, surname, and their email: {{ $node[\"Email Received\"].json.from }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        216,
+        860
+      ],
+      "id": "812d15c9-ecbe-4c2c-8db4-c501fdcefdf5",
+      "name": "Generate Email to Message"
+    },
+    {
+      "parameters": {
+        "model": "qwen-2.5-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        304,
+        1080
+      ],
+      "id": "21e0514f-bf1d-451c-8986-faca633e767c",
+      "name": "Generate Email to Message - Model",
+      "credentials": {
+        "groqApi": {
+          "id": "vH7nHuLkWGbXEPRy",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen-2.5-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        304,
+        680
+      ],
+      "id": "58b2fec7-a3a0-4836-960a-ee6658ddd1c8",
+      "name": "Generate Email to Reply - Model",
+      "credentials": {
+        "groqApi": {
+          "id": "vH7nHuLkWGbXEPRy",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{$node[\"Get ID\"].json.id}}",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {
+          "appendAttribution": false,
+          "replyToSenderOnly": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        620,
+        720
+      ],
+      "id": "b5e570a3-4aa0-405d-9a4d-2189987e1be9",
+      "name": "Gmail Reply",
+      "webhookId": "98709fb8-c283-47cc-b1b8-f7672258a18c",
+      "alwaysOutputData": true,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o4jKiD4tTSqD8ouU",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const messageId = $input.all()[0].json.metadata['message-id'].replace(/[<>]/g, '');\nconst subject = $input.all()[0].json.subject;\nconst date = new Date($input.all()[0].json.date).toISOString().split('T')[0]; // Format: YYYY-MM-DD\n\nreturn [{\n  json: {\n    // Use Gmail's search syntax for message-id (even if hidden in UI)\n    searchQuery: `rfc822msgid:${messageId}`, // Try this first\n    // Fallback: Use subject + date if message-id fails\n    fallbackQuery: `subject:(\"${subject}\") after:${date}`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1040,
+        960
+      ],
+      "id": "8121a34c-4369-476d-9101-9c0b7a5748e2",
+      "name": "Build Gmail Search Query"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 1,
+        "filters": {
+          "includeSpamTrash": true,
+          "q": "={{$node[\"Build Gmail Search Query\"].json[\"searchQuery\"]}}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -820,
+        960
+      ],
+      "id": "c4e1b9d7-6752-4221-b663-aee1e828a069",
+      "name": "Get ID",
+      "webhookId": "0571bf55-8f2b-4e41-afc4-ce0d86806eec",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "o4jKiD4tTSqD8ouU",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Send Email": {
+      "main": [
+        [
+          {
+            "node": "Telegram Message - New Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Action": {
+      "main": [
+        [
+          {
+            "node": "If value 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Action - Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify Action",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If value 1": {
+      "main": [
+        [
+          {
+            "node": "Reply or Message /1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If value 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If value 5": {
+      "main": [
+        [
+          {
+            "node": "Reply or Message /5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Lead Details": {
+      "main": [
+        [
+          {
+            "node": "Add Lead Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook(Form Submitted)": {
+      "main": [
+        [
+          {
+            "node": "Classify Lead Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Received": {
+      "main": [
+        [
+          {
+            "node": "Build Gmail Search Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Lead Details": {
+      "main": [
+        [
+          {
+            "node": "Assign Lead Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign Lead Score": {
+      "main": [
+        [
+          {
+            "node": "Add Lead Score Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign Lead Score - Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assign Lead Score",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add Lead Score Data": {
+      "main": [
+        [
+          {
+            "node": "Personalized Email Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalized Email Message": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Personalized Email Message - Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Personalized Email Message",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply or Message /1": {
+      "main": [
+        [
+          {
+            "node": "Generate Email to Reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate Email to Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply or Message /5": {
+      "main": [
+        [
+          {
+            "node": "Telegram - Notify Human /5 (Reply)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram - Notify Human /5 (Message)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Email to Reply": {
+      "main": [
+        [
+          {
+            "node": "Gmail Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Email to Message": {
+      "main": [
+        [
+          {
+            "node": "Gmail Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Email to Message - Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Email to Message",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Email to Reply - Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Email to Reply",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Gmail Search Query": {
+      "main": [
+        [
+          {
+            "node": "Get ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get ID": {
+      "main": [
+        [
+          {
+            "node": "Classify Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d1017ffd-01f5-4e36-a3e9-e42f06d461f8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "89e4698bd2bbae65be424be06697c6081797241be142d40071ae147740c59ea8"
+  },
+  "id": "8Md3NddO59EODhI6",
+  "tags": []
+}
